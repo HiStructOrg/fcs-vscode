@@ -5,7 +5,7 @@ import { FcsSymbolProvider } from "./fcsSymbolUtil";
 import { FcsCompletionItemProvider } from "./fcsCompletionItemProvider";
 import { FcsDefinitionProvider } from "./fcsDefinitionProvider";
 import { InteractiveTree } from "./interactiveTree/interactiveTree";
-import { TestTree } from "./testTree/testTree";
+import { FcsTestController } from "./testTree/fcsTestController";
 import { FcsTextContentProvider } from "./fcsTextContentProvider";
 import { startLanguageServer, stopLanguageServer, isLanguageServerRunning, getLanguageServerStatus } from "./fcsLanguageServer";
 import { selectServerVersionCommand, redownloadServerCommand, checkForUpdatesCommand, scheduleBackgroundUpdates, resolveServerPathFromGitHub, getCachedFlivsTag } from "./githubServerProvider";
@@ -232,7 +232,7 @@ function registerCommands(context: vscode.ExtensionContext, extData: ExtensionDa
 
     context.subscriptions.push(new InteractiveTree(context, extData));
 
-    context.subscriptions.push(new TestTree(context, extData));
+    context.subscriptions.push(new FcsTestController(context, extData));
 
     context.subscriptions.push(
         vscode.commands.registerCommand("fcs-vscode.runLine", async () => { await codeManager.runLineCommand(); }));

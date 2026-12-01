@@ -269,26 +269,6 @@
                 "description": "Value to output"
             },
             {
-                "command": "fcs-vscode.tesEvaluateTests",
-                "title": "Run tests",
-                "icon": {
-                    "light": "media/icons/light/start.svg",
-                    "dark": "media/icons/dark/start.svg"
-                }
-            },
-            {
-                "command": "fcs-vscode.tesReloadTests",
-                "title": "Reload tests",
-                "icon": {
-                    "light": "media/icons/light/refresh.svg",
-                    "dark": "media/icons/dark/refresh.svg"
-                }
-            },
-            {
-                "command": "fcs-vscode.tesCompareValues",
-                "title": "Compare values"
-            },
-            {
                 "command": "fcs-vscode.tesCopyResult",
                 "title": "Copy result value"
             },
@@ -365,57 +345,30 @@
                     "command": "fcs-vscode.intValueToOutput",
                     "when": "view == fcstree && viewItem != root ",
                     "group": "menu"
-                },
-                {
-                    "command": "fcs-vscode.tesEvaluateTests",
-                    "when": "view == fcstesttree && viewItem == error",
-                    "group": "inline"
-                },
-                {
-                    "command": "fcs-vscode.tesEvaluateTests",
-                    "when": "view == fcstesttree && viewItem == root",
-                    "group": "inline"
-                },
-                {
-                    "command": "fcs-vscode.tesCompareValues",
-                    "when": "view == fcstesttree && viewItem == failTest ",
-                    "group": "menu"
-                },
+                }
+            ],
+            "testing/item/context": [
                 {
                     "command": "fcs-vscode.tesCopyResult",
-                    "when": "view == fcstesttree && viewItem == failTest ",
-                    "group": "menu"
+                    "group": "fcs@1"
                 },
                 {
                     "command": "fcs-vscode.tesCopyResultClear",
-                    "when": "view == fcstesttree && viewItem == failTest ",
-                    "group": "menu"
+                    "group": "fcs@2"
                 },
                 {
                     "command": "fcs-vscode.tesMessageToOutput",
-                    "when": "view == fcstesttree && viewItem == error",
-                    "group": "menu"
+                    "group": "fcs@3"
                 },
                 {
                     "command": "fcs-vscode.testUpdateExpectation",
-                    "when": "view == fcstesttree && viewItem == failTest",
-                    "group": "menu"
+                    "group": "fcs@4"
                 }
             ],
             "view/title": [
                 {
                     "command": "fcs-vscode.intOpen",
                     "when": "view == fcstree",
-                    "group": "navigation"
-                },
-                {
-                    "command": "fcs-vscode.tesEvaluateTests",
-                    "when": "view == fcstesttree",
-                    "group": "navigation"
-                },
-                {
-                    "command": "fcs-vscode.tesReloadTests",
-                    "when": "view == fcstesttree",
                     "group": "navigation"
                 }
             ]
@@ -523,11 +476,6 @@
                 {
                     "id": "fcstree",
                     "name": "Fcs Tree",
-                    "icon": "media/iconView.svg"
-                },
-                {
-                    "id": "fcstesttree",
-                    "name": "Fcs Tests",
                     "icon": "media/iconView.svg"
                 }
             ]
