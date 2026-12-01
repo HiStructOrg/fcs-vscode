@@ -7,7 +7,7 @@ import { FcsDefinitionProvider } from "./fcsDefinitionProvider";
 import { InteractiveTree } from "./interactiveTree/interactiveTree";
 import { FcsTestController } from "./testTree/fcsTestController";
 import { FcsTextContentProvider } from "./fcsTextContentProvider";
-import { startLanguageServer, stopLanguageServer, isLanguageServerRunning, getLanguageServerStatus } from "./fcsLanguageServer";
+import { startLanguageServer, stopLanguageServer, isLanguageServerRunning, getLanguageServerStatus, LsCrashInfo } from "./fcsLanguageServer";
 import { selectServerVersionCommand, redownloadServerCommand, checkForUpdatesCommand, scheduleBackgroundUpdates, resolveServerPathFromGitHub, getCachedFlivsTag } from "./githubServerProvider";
 import { registerMcpServerProvider } from "./mcpServerProvider";
 
@@ -136,8 +136,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             // Show version in status bar immediately after download, before LS starts.
             updateStatusBar(statusBar, context);
             if (!isLanguageServerRunning()) {
-                await startLanguageServer(context, () => {
-                    extData.reporter.sendError("Language Server: crashed unexpectedly");
+                await startLanguageServer(context, (info: LsCrashInfo) => {
+                    extData.reporter.sendError("Language Server: crashed unexpectedly", undefined, {
+                        lastDocumentPath: info.lastDocumentPath ?? "unknown",
+                        activeDocumentPath: info.activeDocumentPath ?? "unknown",
+                    });
                     updateStatusBar(statusBar, context);
                 });
                 updateStatusBar(statusBar, context); // update again with LS connection status
@@ -157,8 +160,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     // Start LSP from cache (instant, no network).
     // Already started above on first install; this covers the normal case where
     // the binary existed before the update check ran.
-    await startLanguageServer(context, () => {
-        extData.reporter.sendError("Language Server: crashed unexpectedly");
+    await startLanguageServer(context, (info: LsCrashInfo) => {
+        extData.reporter.sendError("Language Server: crashed unexpectedly", undefined, {
+            lastDocumentPath: info.lastDocumentPath ?? "unknown",
+            activeDocumentPath: info.activeDocumentPath ?? "unknown",
+        });
         updateStatusBar(statusBar, context);
     });
     updateStatusBar(statusBar, context); // update with LS connection status after start attempt

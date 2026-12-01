@@ -11,11 +11,18 @@ import {
 } from "vscode-languageclient/node";
 import { getFlivsExePath } from "./githubServerProvider";
 
+export interface LsCrashInfo {
+    lastDocumentPath: string | undefined;
+    activeDocumentPath: string | undefined;
+}
+
 let client: LanguageClient | undefined;
 let activeTransport: "pipe" | "stdio" | undefined;
 let resolvedServerPath: string | undefined;
 let crashedUnexpectedly = false;
 let intentionallyStopped = false;
+let lastChangedDocumentPath: string | undefined;
+let documentTrackerRegistered = false;
 
 const outputChannel = vscode.window.createOutputChannel("FCS Language Server (diagnostics)");
 
@@ -43,12 +50,20 @@ function resolveServerPath(context: vscode.ExtensionContext): string | undefined
     return fs.existsSync(exePath) ? exePath : undefined;
 }
 
-function registerCrashDetection(c: LanguageClient, onCrash?: () => void): void {
+function registerCrashDetection(c: LanguageClient, onCrash?: (info: LsCrashInfo) => void): void {
     c.onDidChangeState((e) => {
         if (e.newState === State.Stopped && !intentionallyStopped) {
             crashedUnexpectedly = true;
             log("Language server stopped unexpectedly — VS Code gave up restarting it");
-            onCrash?.();
+            const active = vscode.window.activeTextEditor?.document.uri.fsPath;
+            if (lastChangedDocumentPath) {
+                log(`Last document sent to server: ${lastChangedDocumentPath}`);
+            }
+            if (active && active !== lastChangedDocumentPath) {
+                log(`Active editor at crash time:   ${active}`);
+            }
+            outputChannel.show(false);
+            onCrash?.({ lastDocumentPath: lastChangedDocumentPath, activeDocumentPath: active });
         }
     });
 }
@@ -85,7 +100,7 @@ async function tryStartWithTransport(
     }
 }
 
-export async function startLanguageServer(context: vscode.ExtensionContext, onCrash?: () => void): Promise<void> {
+export async function startLanguageServer(context: vscode.ExtensionContext, onCrash?: (info: LsCrashInfo) => void): Promise<void> {
     if (client?.isRunning()) {
         return;
     }
@@ -103,6 +118,19 @@ export async function startLanguageServer(context: vscode.ExtensionContext, onCr
     resolvedServerPath = serverPath;
 
     const config = vscode.workspace.getConfiguration("fcs-vscode");
+
+    // Track the last .fcs document that was edited so we can report it on crash.
+    // Registered only once — startLanguageServer is called again on every restart.
+    if (!documentTrackerRegistered) {
+        documentTrackerRegistered = true;
+        context.subscriptions.push(
+            vscode.workspace.onDidChangeTextDocument((e) => {
+                if (e.document.languageId === "fcs") {
+                    lastChangedDocumentPath = e.document.uri.fsPath;
+                }
+            })
+        );
+    }
 
     const clientOptions: LanguageClientOptions = {
         documentSelector: [{ scheme: "file", language: "fcs" }],
