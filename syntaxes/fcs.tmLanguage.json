@@ -62,61 +62,7 @@
         "fcsAnonymFunctionParameter": {
             "patterns": [
                 {
-                    "match": "(Aggregate)(\\(.+=>)",
-                    "captures": {
-                        "1": {
-                            "name": "support.function.builtin.fcs"
-                        },
-                        "2": {
-                            "patterns": [
-                                {
-                                    "match": "\\((?: *([a-zA-Z_]\\w*)?|(.*)) *, *(\\w+) *, *(\\w+) *(=>)",
-                                    "captures": {
-                                        "1": {
-                                            "name": "markup.deleted"
-                                        },
-                                        "2": {
-                                            "patterns": [
-                                                {
-                                                    "include": "#comment-line"
-                                                },
-                                                {
-                                                    "include": "#strings"
-                                                },
-                                                {
-                                                    "include": "#fcsFunctions"
-                                                },
-                                                {
-                                                    "include": "#fcsConstants"
-                                                },
-                                                {
-                                                    "include": "#fcsAnonymFunctionParameter"
-                                                },
-                                                {
-                                                    "include": "#fcsOperators"
-                                                },
-                                                {
-                                                    "include": "#numbers"
-                                                }
-                                            ]
-                                        },
-                                        "3": {
-                                            "name": "variable.parameter.fcs"
-                                        },
-                                        "4": {
-                                            "name": "variable.parameter.fcs"
-                                        },
-                                        "5": {
-                                            "name": "keyword.operator.assignment.fcs"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    }
-                },
-                {
-                    "match": "(:=|=[^>]|\\()([a-zA-Z0-9_, ]+)(=>)",
+                    "match": "(:=|=[^>]|\\(|\\)\\s*,)([a-zA-Z0-9_, ]+)(=>)",
                     "captures": {
                         "1": {
                             "patterns": [
@@ -237,7 +183,7 @@
             "patterns": [
                 {
                     "comment": "funkce, které stojí samostatně",
-                    "match": "\\b(Max|Min|Abs|Round|Truncate|Sqrt|Pow|Exp|Log10|Sin|Cos|Tan|Asin|Acos|Atan(2)?|Argb)(?=\\()",
+                    "match": "\\b(Max|Min|Abs|Round|Truncate|Sqrt|Pow|Exp|Log10|Sin|Cos|Tan|Asin|Acos|Atan(2)?|Argb|Aggregate|AggregateIterate)(?=\\()",
                     "name": "support.function.builtin.fcs"
                 },
                 {
